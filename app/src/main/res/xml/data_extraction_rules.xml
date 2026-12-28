@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample data extraction rules file; uncomment and customize as necessary.
+   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   for details.
+-->
+<data-extraction-rules>
+    <!-- saved remote connections hold plaintext passwords -->
+    <cloud-backup>
+        <exclude domain="sharedpref" path="network_connections_prefs.xml"/>
+        <!--
+        <include .../>
+        <exclude .../>
+        -->
+    </cloud-backup>
+    <!--
+    <device-transfer>
+        <include .../>
+        <exclude .../>
+    </device-transfer>
+    -->
+    <device-transfer>
+        <exclude domain="sharedpref" path="network_connections_prefs.xml"/>
+    </device-transfer>
+</data-extraction-rules>
