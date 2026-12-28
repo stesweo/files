@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Prism +</string>
+    <string name="app_name">Files</string>
     <string name="root_dir">根目录</string>
     <string name="internal_storage">内部存储</string>
     <string name="storage_permission_required">需要存储访问权限</string>

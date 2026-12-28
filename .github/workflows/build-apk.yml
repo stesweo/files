@@ -1,0 +1,88 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, prism]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # needed to create the release
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-37.1 build-tools;37.0.0 ndk;28.2.13676358
+
+      # Release builds are signed with the key in the repository secrets, so each installs over the last.
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          S_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          S_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$S_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "::add-mask::$S_PASSWORD"
+            {
+              echo "signing.storeFilePath=$RUNNER_TEMP/release.jks"
+              echo "signing.storePassword=$S_PASSWORD"
+              echo "signing.keyAlias=$S_ALIAS"
+              echo "signing.keyPassword=$S_PASSWORD"
+            } >> local.properties
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+          else
+            echo "SIGNED=false" >> "$GITHUB_ENV"
+            echo "::warning::Signing secrets are not set; this build uses a throwaway debug key."
+          fi
+
+      - name: Build release APK
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          if ! ./gradlew --no-daemon assembleRelease -Pabis=all -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" 2>&1 | tee build.log; then
+            ERRS=$(grep -E '^(e: |.*error:|.*FAILED|.*What went wrong|> )' build.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build failed::${ERRS}"
+            exit 1
+          fi
+
+      - name: Name the file
+        run: |
+          mkdir -p dist
+          SUFFIX=""
+          [ "$SIGNED" = "true" ] || SUFFIX="-debugkey"
+          cp app/build/outputs/apk/release/*universal*.apk "dist/Files-v${VERSION_NAME}${SUFFIX}.apk"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Files-v${{ env.VERSION_NAME }}
+          path: dist/*.apk
+
+      - name: Publish release
+        if: env.SIGNED == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION_NAME" "dist/Files-v$VERSION_NAME.apk" \
+            --title "Files $VERSION_NAME" --notes "Build $VERSION_CODE from ${GITHUB_SHA::7}." \
+            --target "$GITHUB_SHA" --latest

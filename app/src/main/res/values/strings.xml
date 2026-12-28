@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Prism +</string>
+    <string name="app_name">Files</string>
     <string name="launcher_name_prism">Prism</string>
     <string name="launcher_name_files">Files</string>
     <string name="launcher_name_explorer">File Explorer</string>

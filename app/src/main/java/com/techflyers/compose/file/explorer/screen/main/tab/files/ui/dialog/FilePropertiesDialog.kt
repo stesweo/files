@@ -1819,8 +1819,8 @@ private fun LazyListScope.directoryComparisonLazyItems(
 
             if (comp != null) {
                 val isAllMatching = mismatchedFilesCount == 0 && uniqueFilesCount == 0
-                val leftColor = Color(0xFF1E88E5)
-                val rightColor = Color(0xFFD84315)
+                val leftColor = Color(0xFF787878)
+                val rightColor = Color(0xFF5F5F5F)
 
                 Card(
                     modifier = Modifier
@@ -2244,7 +2244,7 @@ private fun LazyListScope.directoryComparisonLazyItems(
                         ComparisonSection(
                             key = "sec_modified",
                             title = "Different (${modifiedGroup.size})",
-                            accentColor = Color(0xFFD32F2F),
+                            accentColor = Color(0xFF525252),
                             items = modifiedGroup
                         )
                     )
@@ -2252,9 +2252,9 @@ private fun LazyListScope.directoryComparisonLazyItems(
                 uniqueGroups.forEach { (folderIdx, list) ->
                     val folderLabel = comp.folderNames.getOrNull(folderIdx) ?: "Directory #${folderIdx + 1}"
                     val accent = when (folderIdx) {
-                        0 -> Color(0xFF1E88E5)
-                        1 -> Color(0xFFD84315)
-                        else -> Color(0xFF6A1B9A)
+                        0 -> Color(0xFF787878)
+                        1 -> Color(0xFF5F5F5F)
+                        else -> Color(0xFF353535)
                     }
                     add(
                         ComparisonSection(
@@ -2270,7 +2270,7 @@ private fun LazyListScope.directoryComparisonLazyItems(
                         ComparisonSection(
                             key = "sec_identical",
                             title = "Identical (${identicalGroup.size})",
-                            accentColor = Color(0xFF2E7D32),
+                            accentColor = Color(0xFF676767),
                             items = identicalGroup
                         )
                     )
@@ -2330,8 +2330,8 @@ private fun DirectoryComparisonEntryCard(
     onDeleteFile: (ContentHolder) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    val leftColor = Color(0xFF1E88E5)
-    val rightColor = Color(0xFFD84315)
+    val leftColor = Color(0xFF787878)
+    val rightColor = Color(0xFF5F5F5F)
 
     val firstUniqueIdx = entry.entriesByFolder.firstOrNull()?.folderIndex ?: 0
     val statusLabel = when (entry.status) {
@@ -2732,8 +2732,8 @@ private fun WinMergeSpreadsheetTable(
     val hScroll = rememberScrollState()
     val leftName = comp.folderNames.getOrNull(0) ?: "#1"
     val rightName = comp.folderNames.getOrNull(1) ?: "#2"
-    val leftColor = Color(0xFF1E88E5)
-    val rightColor = Color(0xFFD84315)
+    val leftColor = Color(0xFF787878)
+    val rightColor = Color(0xFF5F5F5F)
 
     var sortColumn by remember { mutableStateOf<String?>(null) }
     var sortAscending by remember { mutableStateOf(true) }

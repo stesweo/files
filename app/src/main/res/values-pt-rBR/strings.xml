@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Prism +</string>
+    <string name="app_name">Files</string>
     <string name="root_dir">Raiz</string>
     <string name="internal_storage">Armazenamento Interno</string>
     <string name="storage_permission_required">Permissão de acesso ao armazenamento é necessária</string>

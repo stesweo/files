@@ -413,14 +413,14 @@ private fun rememberSlides(): List<OnboardingSlide> {
     val error = MaterialTheme.colorScheme.error
 
     // Fixed colour pairs used as gradient accents per slide
-    val purple = Color(0xFF9C27B0)
-    val blue = Color(0xFF1565C0)
-    val teal = Color(0xFF00897B)
-    val orange = Color(0xFFE65100)
-    val green = Color(0xFF2E7D32)
-    val pink = Color(0xFFAD1457)
-    val indigo = Color(0xFF283593)
-    val amber = Color(0xFFF57F17)
+    val purple = Color(0xFF4A4A4A)
+    val blue = Color(0xFF5B5B5B)
+    val teal = Color(0xFF6B6B6B)
+    val orange = Color(0xFF6B6B6B)
+    val green = Color(0xFF676767)
+    val pink = Color(0xFF393939)
+    val indigo = Color(0xFF393939)
+    val amber = Color(0xFF919191)
 
     return remember {
         listOf(

@@ -66,7 +66,7 @@ class PreferencesManager {
     /** Wallpaper colors on Android 12+; off uses the Prism palette. */
     var dynamicColor by prefMutableState(
         keyName = "dynamicColor",
-        defaultValue = true,
+        defaultValue = false,
         getPreferencesKey = { booleanPreferencesKey(it) }
     )
 

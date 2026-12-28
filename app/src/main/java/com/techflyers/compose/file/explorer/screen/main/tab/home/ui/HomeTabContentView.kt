@@ -1187,14 +1187,14 @@ private val TileIcons: List<Triple<String, String, ImageVector>> = listOf(
 )
 
 private val TileColors: List<Pair<String, Color>> = listOf(
-    "Red" to Color(0xFFE57373),
-    "Orange" to Color(0xFFFFB74D),
-    "Yellow" to Color(0xFFFFD54F),
-    "Green" to Color(0xFF81C784),
-    "Teal" to Color(0xFF4DB6AC),
-    "Blue" to Color(0xFF64B5F6),
-    "Purple" to Color(0xFF9575CD),
-    "Pink" to Color(0xFFF06292)
+    "Red" to Color(0xFF8B8B8B),
+    "Orange" to Color(0xFFBFBFBF),
+    "Yellow" to Color(0xFFD4D4D4),
+    "Green" to Color(0xFFB3B3B3),
+    "Teal" to Color(0xFF9F9F9F),
+    "Blue" to Color(0xFFA8A8A8),
+    "Purple" to Color(0xFF828282),
+    "Pink" to Color(0xFF848484)
 )
 
 @OptIn(ExperimentalLayoutApi::class)

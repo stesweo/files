@@ -651,7 +651,7 @@ internal fun parseReleaseBodyLines(body: String): List<String> =
         .toList()
 
 private fun fetchLatestGithubRelease(): Result<GithubRelease> = runCatching {
-    val connection = (URL("https://api.github.com/repos/techflyers/Prism-File-Explorer/releases/latest")
+    val connection = (URL("https://api.github.com/repos/stesweo/files/releases/latest")
         .openConnection() as HttpURLConnection).apply {
         requestMethod = "GET"
         connectTimeout = 10000

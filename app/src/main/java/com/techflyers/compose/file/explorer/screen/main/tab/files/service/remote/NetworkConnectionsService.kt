@@ -108,7 +108,7 @@ object NetworkConnectionsService {
 
     fun notifyRootsChanged(context: Context) {
         try {
-            val rootsUri = android.provider.DocumentsContract.buildRootsUri("com.techflyers.compose.file.explorer.documents")
+            val rootsUri = android.provider.DocumentsContract.buildRootsUri(globalClass.packageName + ".documents")
             context.contentResolver.notifyChange(rootsUri, null)
         } catch (_: Exception) {
         }

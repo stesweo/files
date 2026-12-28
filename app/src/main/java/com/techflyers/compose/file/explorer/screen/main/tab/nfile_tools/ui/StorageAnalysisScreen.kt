@@ -698,7 +698,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.images),
             size = imagesSize,
             count = imagesCount,
-            color = Color(0xFF4CAF50), // Green
+            color = Color(0xFF939393), // Green
             icon = Icons.Rounded.Image,
             onClick = { manager.addTabAndSelect(FilesTab(VirtualFileHolder(VirtualFileHolder.IMAGE))) }
         ),
@@ -707,7 +707,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.videos),
             size = videosSize,
             count = videosCount,
-            color = Color(0xFFFF9800), // Orange
+            color = Color(0xFFA3A3A3), // Orange
             icon = Icons.Rounded.VideoFile,
             onClick = { manager.addTabAndSelect(FilesTab(VirtualFileHolder(VirtualFileHolder.VIDEO))) }
         ),
@@ -716,7 +716,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.audios),
             size = audioSize,
             count = audioCount,
-            color = Color(0xFFE91E63), // Pink
+            color = Color(0xFF4E4E4E), // Pink
             icon = Icons.Rounded.AudioFile,
             onClick = { manager.addTabAndSelect(FilesTab(VirtualFileHolder(VirtualFileHolder.AUDIO))) }
         ),
@@ -725,7 +725,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.documents),
             size = docsSize,
             count = docsCount,
-            color = Color(0xFF2196F3), // Blue
+            color = Color(0xFF848484), // Blue
             icon = Icons.Rounded.Description,
             onClick = { manager.addTabAndSelect(FilesTab(VirtualFileHolder(VirtualFileHolder.DOCUMENT))) }
         ),
@@ -734,7 +734,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.apks_and_apps),
             size = apksSize,
             count = apksCount,
-            color = Color(0xFF00BCD4), // Cyan
+            color = Color(0xFF969696), // Cyan
             icon = Icons.Rounded.Android,
             onClick = null
         ),
@@ -743,7 +743,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.archives),
             size = archivesSize,
             count = archivesCount,
-            color = Color(0xFF9C27B0), // Purple
+            color = Color(0xFF4A4A4A), // Purple
             icon = Icons.Rounded.Archive,
             onClick = { manager.addTabAndSelect(FilesTab(VirtualFileHolder(VirtualFileHolder.ARCHIVE))) }
         ),
@@ -752,7 +752,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.other_files),
             size = otherSize,
             count = otherCount,
-            color = Color(0xFFFFC107), // Amber
+            color = Color(0xFFC1C1C1), // Amber
             icon = Icons.Rounded.FolderZip,
             onClick = null
         ),
@@ -761,7 +761,7 @@ private fun calculateStorageCategories(
             title = context.getString(R.string.system_and_apps),
             size = systemSize,
             count = 1,
-            color = Color(0xFF78909C), // Blue Grey
+            color = Color(0xFF8C8C8C), // Blue Grey
             icon = Icons.Rounded.Dns,
             onClick = null
         )

@@ -24,11 +24,11 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.techflyers.compose.file.explorer"
+        applicationId = "app.qinfiles"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "2.7"
+        versionCode = (project.findProperty("versionCode") ?: "1").toString().toInt()
+        versionName = (project.findProperty("versionName") ?: "1.0").toString()
         externalNativeBuild {
             cmake {
                 cFlags("-O2")

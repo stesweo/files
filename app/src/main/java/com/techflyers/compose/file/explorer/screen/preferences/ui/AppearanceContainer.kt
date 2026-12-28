@@ -72,44 +72,6 @@ fun AppearanceContainer() {
         title = stringResource(R.string.appearance),
         icon = Icons.Rounded.Palette
     ) {
-        PreferenceItem(
-            label = stringResource(R.string.theme),
-            supportingText = when (prefs.theme) {
-                ThemePreference.LIGHT.ordinal -> "Light theme (${stringResource(R.string.light)})"
-                ThemePreference.DARK.ordinal -> "Dark theme (${stringResource(R.string.dark)})"
-                else -> "Match system theme (${stringResource(R.string.follow_system)})"
-            },
-            icon = Icons.Rounded.Nightlight,
-            onClick = {
-                prefs.singleChoiceDialog.show(
-                    title = globalClass.getString(R.string.theme),
-                    description = globalClass.getString(R.string.select_theme_preference),
-                    choices = listOf(
-                        globalClass.getString(R.string.light),
-                        globalClass.getString(R.string.dark),
-                        globalClass.getString(R.string.follow_system)
-                    ),
-                    selectedChoice = prefs.theme,
-                    onSelect = { prefs.theme = it }
-                )
-            }
-        )
-
-        // Wallpaper colors only exist on Android 12+.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PreferenceDivider()
-
-            PreferenceItem(
-                label = stringResource(R.string.dynamic_color),
-                supportingText = stringResource(R.string.dynamic_color_desc),
-                icon = Icons.Rounded.ColorLens,
-                switchState = prefs.dynamicColor,
-                onSwitchChange = { prefs.dynamicColor = it }
-            )
-        }
-
-        PreferenceDivider()
-
         val systemDefaultLabel = stringResource(R.string.language_system_default)
         val languageTags = listOf("", "en", "es", "fa", "fr", "pl", "pt-BR", "ru", "tr", "zh")
         val languageNames = listOf(
