@@ -72,6 +72,7 @@ android {
 // The libraries Prism's network, vault and archive code is written against.
 dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     implementation 'commons-net:commons-net:3.11.1'
     implementation 'com.hierynomus:sshj:0.39.0'
     implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
