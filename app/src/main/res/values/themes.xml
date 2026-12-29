@@ -1,26 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.FileExplorer" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="colorPrimary">#C7C7CC</item>
-        <item name="colorOnPrimary">#000000</item>
-        <item name="colorSurface">#000000</item>
-        <item name="android:colorAccent">#C7C7CC</item>
-    </style>
-
-    <style name="Theme.FileExplorer.Transparent" parent="Theme.FileExplorer">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
-        <item name="android:colorBackgroundCacheHint">@null</item>
+    <!-- The app paints its own background; no preview window. -->
+    <style name="Theme.Files" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowDisablePreview">true</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#C7C7CC</item>
     </style>
 </resources>

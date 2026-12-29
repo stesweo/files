@@ -1,29 +1,7 @@
-*.iml
-.gradle
+.gradle/
+build/
+local.properties
 .idea/
-.kotlin
-.DS_Store
-.cxx
-.externalNativeBuild
-**/build/
-**/.cxx
-**/.externalNativeBuild
-
-# Android & Local Config
-local.properties
-/captures
-
-
-# Logs & Debug Artifacts
-*.log
-perf_sandbox
-
-# Keystores
+*.iml
 *.jks
 *.keystore
-# Local APK hand-off copies
-dist/
-
-*.jks
-*.keystore
-local.properties

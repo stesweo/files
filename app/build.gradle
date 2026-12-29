@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+}
+
+// CI passes -PversionCode=<run number> so every build is newer than the last one,
+// which is what lets a new APK install over the old one.
+def vCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+def vName = (project.findProperty('versionName') ?: '1.0').toString()
+
+android {
+    namespace 'app.qinfiles'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.qinfiles'
+        // Android 11 (LineageOS 18.1) and newer.
+        minSdk 30
+        // Kept at 30 on purpose: simple background-activity and permission rules for a file manager.
+        targetSdk 30
+        versionCode vCode
+        versionName vName
+    }
+
+    signingConfigs {
+        // Only configured when CI (or you) provides a keystore. Every release must be signed
+        // with the SAME key, otherwise Android refuses to install it over the previous one.
+        release {
+            def ks = System.getenv('KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Release key when provided; otherwise the debug key (local builds only: a
+            // debug-signed APK cannot be updated by a release-signed one, or vice versa).
+            signingConfig(System.getenv('KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug)
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/**', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES']
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// The libraries Prism's network, vault and archive code is written against.
+dependencies {
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1'
+    implementation 'commons-net:commons-net:3.11.1'
+    implementation 'com.hierynomus:sshj:0.39.0'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.80'
+    implementation('com.hierynomus:smbj:0.13.0') {
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
+    }
+    implementation('com.rapid7.client:dcerpc:0.12.13') {
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
+    }
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'net.lingala.zip4j:zip4j:2.11.5'
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+    implementation 'org.tukaani:xz:1.10'
+    implementation 'com.github.junrar:junrar:7.5.5'
+    implementation 'com.google.zxing:core:3.5.3'
+}
