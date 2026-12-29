@@ -13,7 +13,17 @@ internal val appJson = Json {
     isLenient = true
 }
 
-internal fun Long.toFormattedSize(): String = app.qinfiles.Fs.size(this)
+internal fun Long.toFormattedSize(): String {
+    if (this < 1024) return "$this B"
+    val units = listOf("KB", "MB", "GB", "TB")
+    var v = this / 1024.0
+    var u = 0
+    while (v >= 1024 && u < units.lastIndex) {
+        v /= 1024
+        u++
+    }
+    return String.format(java.util.Locale.US, if (v < 10) "%.1f %s" else "%.0f %s", v, units[u])
+}
 
 internal object globalClass {
     lateinit var context: Context
