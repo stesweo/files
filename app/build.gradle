@@ -1,7 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.plugin.serialization'
 }
 
 // CI passes -PversionCode=<run number> so every build is newer than the last one,
@@ -21,6 +19,13 @@ android {
         targetSdk 30
         versionCode vCode
         versionName vName
+        // Phones only: this keeps the native libraries (PDF, OCR, terminal) to what a phone can run.
+        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+    }
+
+    // The terminal's pseudo-terminal code.
+    externalNativeBuild {
+        ndkBuild { path 'src/main/jni/Android.mk' }
     }
 
     signingConfigs {
@@ -53,10 +58,6 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    kotlinOptions {
-        jvmTarget = '1.8'
-    }
-
     packaging {
         resources {
             excludes += ['META-INF/versions/**', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES']
@@ -69,24 +70,20 @@ android {
     }
 }
 
-// The libraries Prism's network, vault and archive code is written against.
 dependencies {
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
-    implementation 'commons-net:commons-net:3.11.1'
-    implementation 'com.hierynomus:sshj:0.39.0'
-    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
-    implementation 'org.bouncycastle:bcpkix-jdk18on:1.80'
-    implementation('com.hierynomus:smbj:0.13.0') {
-        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
-    }
-    implementation('com.rapid7.client:dcerpc:0.12.13') {
-        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
-    }
-    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // PDF editing: MuPDF, as Prism ships it (AGPL-3.0).
+    implementation files('libs/mupdf-fitz-slim.aar')
+    // Audio and video editing.
+    implementation 'androidx.media3:media3-transformer:1.4.1'
+    implementation 'androidx.media3:media3-effect:1.4.1'
+    implementation 'androidx.media3:media3-common:1.4.1'
+    // On-device text recognition; the model is inside the APK.
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // Used by the terminal view.
+    implementation 'androidx.annotation:annotation:1.8.2'
+    // Archives.
     implementation 'net.lingala.zip4j:zip4j:2.11.5'
     implementation 'org.apache.commons:commons-compress:1.27.1'
     implementation 'org.tukaani:xz:1.10'
     implementation 'com.github.junrar:junrar:7.5.5'
-    implementation 'com.google.zxing:core:3.5.3'
 }

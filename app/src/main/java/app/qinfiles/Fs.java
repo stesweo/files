@@ -46,11 +46,11 @@ final class Fs {
             case "ini": case "conf": case "cfg": case "properties": case "yml": case "yaml": case "sh":
             case "py": case "java": case "kt": case "js": case "css": case "c": case "h": case "cpp":
             case "gradle": case "vcf": case "srt": case "lrc": return TEXT;
-            case "apk": return APK;
+            case "apk": case "apks": case "xapk": case "apkm": return APK;
             case "zip": case "jar": case "cbz": case "7z": case "rar": case "tar": case "gz": case "tgz":
-            case "xz": case "bz2": return ZIP;
+            case "xz": case "bz2": case "cbr": return ZIP;
             case "pdf": case "doc": case "docx": case "xls": case "xlsx": case "ppt": case "pptx": case "odt":
-            case "epub": return DOC;
+            case "epub": case "ods": case "odp": return DOC;
             default: return OTHER;
         }
     }

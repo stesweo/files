@@ -1,5 +1,6 @@
 package app.qinfiles;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -12,6 +13,7 @@ import android.widget.VideoView;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Plays music and video, going on to the next file in the folder. */
@@ -55,7 +57,7 @@ public class PlayerActivity extends Screen {
         time.setGravity(Gravity.CENTER);
         time.setPadding(0, Theme.px(10), 0, Theme.px(4));
         root.addView(time);
-        root.addView(Ui.hint(this, "OK: pause  L/R: seek  UP/DOWN: track"));
+        root.addView(Ui.hint(this, "OK: pause  L/R: seek  hold #: edit"));
         setContentView(root);
         video.setOnCompletionListener(m -> {
             if (at + 1 < queue.size()) skip(1);
@@ -88,6 +90,15 @@ public class PlayerActivity extends Screen {
         if (queue.isEmpty()) return;
         at = (at + by + queue.size()) % queue.size();
         play(Share.uri(queue.get(at)));
+    }
+
+    @Override
+    void openMenu() {
+        File f = queue.isEmpty() ? null : queue.get(at);
+        if (f == null) return;
+        video.pause();
+        startActivity(new Intent(this, MediaEditActivity.class).putStringArrayListExtra("paths",
+                new ArrayList<>(Collections.singletonList(f.getAbsolutePath()))));
     }
 
     @Override

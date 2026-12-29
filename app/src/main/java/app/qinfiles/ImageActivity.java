@@ -1,5 +1,7 @@
 package app.qinfiles;
 
+import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Animatable;
@@ -12,6 +14,8 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 
 /** Shows a picture; Left and Right step through the others in its folder. OK turns it. */
@@ -41,12 +45,12 @@ public class ImageActivity extends Screen {
         view.setDefaultFocusHighlightEnabled(false);
         view.setOnClickListener(v -> view.setRotation((view.getRotation() + 90) % 360));
         root.addView(view, Ui.lp(Ui.MATCH, 0, 1f));
-        root.addView(Ui.hint(this, "LEFT/RIGHT: next  OK: turn"));
+        root.addView(Ui.hint(this, "L/R: next  OK: turn  hold #: menu"));
         setContentView(root);
         view.requestFocus();
 
         String path = getIntent().getStringExtra("path");
-        if (path != null && Share.uri(new File(path)).equals(uri)) {
+        if (path != null && uriOf(new File(path)).equals(uri)) {
             File f = new File(path);
             for (File o : Fs.list(f.getParentFile(), Prefs.on(this, Prefs.HIDDEN), Prefs.sort(this))) {
                 if (o.isFile() && Fs.IMAGE.equals(Fs.kind(o.getName()))) others.add(o);
@@ -54,6 +58,11 @@ public class ImageActivity extends Screen {
             at = Math.max(0, others.indexOf(f));
         }
         show(uri);
+    }
+
+    /** Comic pages live in the cache, which is read directly. */
+    private Uri uriOf(File f) {
+        return f.getPath().startsWith(getCacheDir().getPath()) ? Uri.fromFile(f) : Share.uri(f);
     }
 
     private void show(Uri uri) {
@@ -85,13 +94,39 @@ public class ImageActivity extends Screen {
         });
     }
 
+    /** The picture on screen, if it is a file in shared storage. */
+    private File current() {
+        if (!others.isEmpty()) return others.get(at);
+        String path = getIntent().getStringExtra("path");
+        return path == null ? null : new File(path);
+    }
+
+    @Override
+    void openMenu() {
+        File f = current();
+        if (f == null || f.getPath().startsWith(getCacheDir().getPath())) return;
+        Map<String, Runnable> m = new LinkedHashMap<>();
+        m.put("Edit", () -> startActivity(new Intent(this, EditImageActivity.class)
+                .putExtra("path", f.getAbsolutePath())));
+        m.put("Read text (OCR)", () -> io.execute(() -> {
+            try {
+                Bitmap b = Pictures.load(f, 2400);
+                String name = f.getName().replaceFirst("\\.[^.]+$", "") + ".txt";
+                ui.post(() -> Ocr.read(this, b, new File(f.getParentFile(), name)));
+            } catch (Exception | OutOfMemoryError x) {
+                ui.post(() -> toast("Cannot open this picture"));
+            }
+        }));
+        Ui.menu(this, f.getName(), m);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && others.size() > 1) {
                 at = (at + (k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : others.size() - 1)) % others.size();
-                show(Share.uri(others.get(at)));
+                show(uriOf(others.get(at)));
             }
             return true;
         }

@@ -40,7 +40,7 @@ final class Archive {
                     return z.isEncrypted();
                 }
             }
-            if (e.equals("rar")) {
+            if (e.equals("rar") || e.equals("cbr")) {
                 try (com.github.junrar.Archive a = new com.github.junrar.Archive(f)) {
                     return a.isPasswordProtected();
                 }
@@ -92,7 +92,7 @@ final class Archive {
         try {
             if (ext.equals("zip") || ext.equals("jar") || ext.equals("cbz")) zip(from, to, password);
             else if (ext.equals("7z")) sevenZ(from, to, password);
-            else if (ext.equals("rar")) rar(from, to, password);
+            else if (ext.equals("rar") || ext.equals("cbr")) rar(from, to, password);
             else if (ext.equals("tar")) tar(open(from), to);
             else if (low.endsWith(".tar.gz") || ext.equals("tgz")) tar(new GzipCompressorInputStream(open(from)), to);
             else if (low.endsWith(".tar.xz")) tar(new XZCompressorInputStream(open(from)), to);

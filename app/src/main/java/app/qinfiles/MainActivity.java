@@ -71,6 +71,7 @@ public class MainActivity extends Screen {
     private final Set<File> selected = new LinkedHashSet<>();
     private final Set<File> clip = new LinkedHashSet<>();
     private boolean cutting, picking, busy;
+    private File comparing;
     private int page = FILES, generation;
     private File dir, root;
     private String kind, query;
@@ -478,11 +479,7 @@ public class MainActivity extends Screen {
         out.add(row(R.drawable.ic_image, "Space by type", "Pictures, video, music and more", this::byType));
         out.add(row(R.drawable.ic_file, "Duplicate files", "In the current folder and below", this::duplicates));
         out.add(row(R.drawable.ic_folder, "Go to path", null, () -> ask("Go to path", shortPath(dir), this::jump)));
-        out.add(header("Share and protect"));
-        out.add(row(R.drawable.ic_download, "Network", "FTP server, web share, remote folders",
-                () -> startActivity(new Intent(this, NetActivity.class))));
-        out.add(row(R.drawable.ic_apk, "Private vault", "Encrypted files behind a PIN",
-                () -> startActivity(new Intent(this, VaultActivity.class))));
+        out.add(row(R.drawable.ic_text, "Terminal", "Android shell, in the current folder", () -> terminal(dir)));
         int n = 0;
         for (StorageVolume v : volumes()) n += Bin.list(v.getDirectory()).size();
         out.add(row(R.drawable.ic_zip, "Recycle bin", n + (n == 1 ? " item" : " items"), () -> show(BIN)));
@@ -631,27 +628,129 @@ public class MainActivity extends Screen {
             finish();
             return;
         }
-        String k = Fs.kind(f.getName());
-        if (Fs.TEXT.equals(k) || Fs.IMAGE.equals(k)) {
+        String k = Fs.kind(f.getName()), e = Fs.ext(f.getName());
+        if (Fs.TEXT.equals(k) || Fs.IMAGE.equals(k) && !e.equals("svg")) {
             startActivity(view(f, Share.mime(f.getName()))
                     .setClass(this, Fs.TEXT.equals(k) ? TextActivity.class : ImageActivity.class)
                     .putExtra("path", f.getAbsolutePath()));
-        } else if (Fs.ext(f.getName()).equals("pdf")) {
-            startActivity(view(f, "application/pdf").setClass(this, PdfActivity.class));
+        } else if (e.equals("pdf")) {
+            startActivity(view(f, "application/pdf").setClass(this, PdfActivity.class)
+                    .putExtra("path", f.getAbsolutePath()));
         } else if (Fs.AUDIO.equals(k) || Fs.VIDEO.equals(k)) {
             startActivity(view(f, Share.mime(f.getName())).setClass(this, PlayerActivity.class)
                     .putExtra("path", f.getAbsolutePath()));
+        } else if (isDocument(e)) {
+            read(f, false);
+        } else if (e.equals("apks") || e.equals("xapk") || e.equals("apkm")) {
+            install(java.util.Collections.singletonList(f));
+        } else if (e.equals("ttf") || e.equals("otf")) {
+            fontSample(f);
         } else if (Fs.ZIP.equals(k)) {
             Map<String, Runnable> m = new LinkedHashMap<>();
+            if (e.equals("cbz") || e.equals("cbr")) m.put("Read as comic", () -> comic(f));
             m.put("Extract here", () -> extract(f));
             m.put("Open with", () -> openWith(f, Share.mime(f.getName())));
             Ui.menu(this, f.getName(), m);
         } else {
             try {
                 startActivity(view(f, Share.mime(f.getName())));
-            } catch (Exception e) {
+            } catch (Exception none) {
                 openAs(f);
             }
+        }
+    }
+
+    private static boolean isDocument(String ext) {
+        switch (ext) {
+            case "docx": case "xlsx": case "pptx": case "odt": case "ods": case "odp": case "epub":
+            case "svg": case "db": case "sqlite": case "sqlite3": case "tsv": return true;
+            default: return false;
+        }
+    }
+
+    private void read(File f, boolean hex) {
+        startActivity(new Intent(this, DocActivity.class).putExtra("path", f.getAbsolutePath())
+                .putExtra("hex", hex));
+    }
+
+    private static ArrayList<String> paths(List<File> files) {
+        ArrayList<String> out = new ArrayList<>();
+        for (File f : files) out.add(f.getAbsolutePath());
+        return out;
+    }
+
+    private void install(List<File> files) {
+        startActivity(new Intent(this, InstallActivity.class).putStringArrayListExtra("paths", paths(files)));
+    }
+
+    private void editMedia(List<File> files) {
+        startActivity(new Intent(this, MediaEditActivity.class).putStringArrayListExtra("paths", paths(files)));
+    }
+
+    private void terminal(File folder) {
+        startActivity(new Intent(this, TerminalActivity.class).putExtra("path", folder.getAbsolutePath()));
+    }
+
+    private void fontSample(File f) {
+        try {
+            android.graphics.Typeface face = android.graphics.Typeface.createFromFile(f);
+            Dialog d = panel(f.getName());
+            LinearLayout box = d.findViewById(android.R.id.custom);
+            TextView t = new TextView(this);
+            t.setTypeface(face);
+            t.setTextColor(Theme.text);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.textPx(28));
+            t.setText("The quick brown fox jumps over the lazy dog\n0123456789 !?&@");
+            t.setPadding(0, Theme.px(12), 0, Theme.px(8));
+            box.addView(t);
+            d.show();
+        } catch (RuntimeException e) {
+            toast("Cannot show this font");
+        }
+    }
+
+    /** A comic is unpacked into the cache and read as pictures. */
+    private void comic(File f) {
+        File cache = new File(getCacheDir(), "comic");
+        File[] first = new File[1];
+        work("Opening", () -> {
+            if (cache.exists()) Fs.delete(cache);
+            if (!cache.mkdirs()) throw new IOException("No room");
+            File out = Archive.extract(f, cache, null);
+            List<File> found = new ArrayList<>();
+            gather(out, found);
+            if (found.isEmpty()) throw new IOException("No pictures inside");
+            found.sort((a, b) -> a.getPath().compareToIgnoreCase(b.getPath()));
+            first[0] = found.get(0);
+            return null;
+        }, () -> startActivity(new Intent(this, ImageActivity.class).setData(Uri.fromFile(first[0]))
+                .putExtra("path", first[0].getAbsolutePath())));
+    }
+
+    private static void gather(File dir, List<File> out) {
+        File[] all = dir.listFiles();
+        if (all == null) return;
+        for (File f : all) {
+            if (f.isDirectory()) gather(f, out);
+            else if (Fs.IMAGE.equals(Fs.kind(f.getName()))) out.add(f);
+        }
+    }
+
+    private void compareWith(File folder) {
+        comparing = folder;
+        startActivityForResult(new Intent(this, SaveActivity.class).setAction(SaveActivity.PICK), 1);
+    }
+
+    private void compare(File a, File b) {
+        startActivity(new Intent(this, CompareActivity.class).putExtra("first", a.getAbsolutePath())
+                .putExtra("second", b.getAbsolutePath()));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == 1 && result == RESULT_OK && data != null && comparing != null) {
+            compare(comparing, new File(data.getStringExtra("path")));
         }
     }
 
@@ -727,8 +826,23 @@ public class MainActivity extends Screen {
         if (Fs.ZIP.equals(Fs.kind(f.getName())) && f.isFile()) m.put("Extract here", () -> extract(f));
         m.put("Zip", () -> zip(one));
         m.put("Zip with password", () -> zipLocked(one));
-        m.put("Move to vault", () -> startActivity(new Intent(this, VaultActivity.class)
-                .putExtra("add", f.getAbsolutePath())));
+        String ext = Fs.ext(f.getName()), kind = Fs.kind(f.getName());
+        if (f.isDirectory()) {
+            m.put("Compare with...", () -> compareWith(f));
+            m.put("Terminal here", () -> terminal(f));
+        } else {
+            if (Fs.IMAGE.equals(kind)) {
+                m.put("Edit picture", () -> startActivity(new Intent(this, EditImageActivity.class)
+                        .putExtra("path", f.getAbsolutePath())));
+                m.put("Read text (OCR)", () -> ocr(f));
+                m.put("Make a PDF", () -> makePdf(one));
+            }
+            if (Fs.AUDIO.equals(kind) || Fs.VIDEO.equals(kind)) m.put("Edit and convert", () -> editMedia(one));
+            if (ext.equals("md") || ext.equals("html") || ext.equals("htm") || ext.equals("csv")) {
+                m.put("Preview", () -> read(f, false));
+            }
+            m.put("View as bytes", () -> read(f, true));
+        }
         if (f.isFile()) m.put("Checksums", () -> checksums(f));
         boolean fav = Prefs.favorites(this).contains(f.getPath());
         m.put(fav ? "Remove favorite" : "Add favorite", () -> {
@@ -749,6 +863,20 @@ public class MainActivity extends Screen {
         m.put("Share", () -> share(all));
         m.put("Zip", () -> zip(all));
         m.put("Zip with password", () -> zipLocked(all));
+        if (all.size() == 2 && all.get(0).isDirectory() && all.get(1).isDirectory()) {
+            m.put("Compare folders", () -> compare(all.get(0), all.get(1)));
+        }
+        if (every(all, f -> Fs.ext(f.getName()).equals("pdf")) && all.size() > 1) {
+            m.put("Merge into one PDF", () -> merge(all));
+        }
+        if (every(all, f -> Fs.IMAGE.equals(Fs.kind(f.getName())))) m.put("Make a PDF", () -> makePdf(all));
+        if (all.size() > 1 && (every(all, f -> Fs.AUDIO.equals(Fs.kind(f.getName())))
+                || every(all, f -> Fs.VIDEO.equals(Fs.kind(f.getName()))))) {
+            m.put("Join into one", () -> editMedia(all));
+        }
+        if (all.size() > 1 && every(all, f -> Fs.ext(f.getName()).equals("apk"))) {
+            m.put("Install as one split app", () -> install(all));
+        }
         m.put("Select all", () -> {
             for (Row r : rows) if (r.file != null) selected.add(r.file);
             chrome();
@@ -756,6 +884,54 @@ public class MainActivity extends Screen {
         });
         m.put("Clear selection", this::clearSelection);
         Ui.menu(this, all.size() + " selected", m);
+    }
+
+    private static boolean every(List<File> files, java.util.function.Predicate<File> test) {
+        for (File f : files) if (!f.isFile() || !test.test(f)) return false;
+        return true;
+    }
+
+    private void merge(List<File> pdfs) {
+        File in = pdfs.get(0).getParentFile();
+        selected.clear();
+        work("Merging", () -> {
+            File to = Fs.free(in, "Merged.pdf", false);
+            PdfEdit.merge(pdfs, to);
+            changed(to);
+            return "Made " + to.getName();
+        }, this::reload);
+    }
+
+    private void makePdf(List<File> pictures) {
+        File in = pictures.get(0).getParentFile();
+        String name = pictures.size() == 1 ? pictures.get(0).getName().replaceFirst("\\.[^.]+$", "") : "Pictures";
+        selected.clear();
+        work("Making a PDF", () -> {
+            PdfEdit.Builder pdf = new PdfEdit.Builder();
+            for (File f : pictures) {
+                Bitmap b = Pictures.load(f, 2200);
+                java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.JPEG, 90, jpeg);
+                pdf.add(jpeg.toByteArray(), b.getWidth(), b.getHeight());
+                b.recycle();
+            }
+            File to = Fs.free(in, name + ".pdf", false);
+            pdf.save(to);
+            changed(to);
+            return "Made " + to.getName();
+        }, this::reload);
+    }
+
+    private void ocr(File f) {
+        io.execute(() -> {
+            try {
+                Bitmap b = Pictures.load(f, 2400);
+                String name = f.getName().replaceFirst("\\.[^.]+$", "") + ".txt";
+                ui.post(() -> Ocr.read(this, b, new File(f.getParentFile(), name)));
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                ui.post(() -> toast("Cannot open this picture"));
+            }
+        });
     }
 
     private void clearSelection() {
@@ -781,6 +957,7 @@ public class MainActivity extends Screen {
             adapter.notifyDataSetChanged();
         });
         m.put("Sort by", this::chooseSort);
+        m.put("Terminal here", () -> terminal(dir));
         m.put(Prefs.on(this, Prefs.HIDDEN) ? "Hide hidden files" : "Show hidden files", () -> {
             Prefs.toggle(this, Prefs.HIDDEN);
             reload();

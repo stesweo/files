@@ -1,26 +1,17 @@
 package app.qinfiles;
 
-import android.app.Dialog;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.text.InputType;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.inputmethod.EditorInfo;
 import android.widget.BaseAdapter;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
-/** A heading over a list of rows: what the Network and Vault screens are made of. */
+/** A heading over a list of rows: what the folder chooser and folder comparison are made of. */
 abstract class Pages extends Screen {
     static final class Row {
         final String title, sub;
@@ -116,59 +107,5 @@ abstract class Pages extends Screen {
         int i = list.getSelectedItemPosition();
         if (i >= 0 && i < rows.size() && rows.get(i).menu != null) rows.get(i).menu.run();
         else if (pageMenu() != null) pageMenu().run();
-    }
-
-    private LinearLayout panel(Dialog d, String head) {
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout box = Ui.column(this);
-        box.setBackground(Theme.shape(0xFF1F1F22, 0, 0, 7));
-        box.setPadding(Theme.px(16), Theme.px(14), Theme.px(16), Theme.px(14));
-        box.addView(Ui.text(this, head, 18, Theme.dim));
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(box);
-        d.setContentView(scroll);
-        d.getWindow().setBackgroundDrawable(new ColorDrawable(0));
-        d.getWindow().setLayout(Theme.px(440), Ui.WRAP);
-        return box;
-    }
-
-    private TextView button(String name, Runnable action) {
-        TextView t = Ui.text(this, name, 20, Theme.text);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(12), 0, Theme.px(12));
-        t.setBackground(Theme.shape(Theme.cardHi, Theme.line, 1, 6));
-        t.setFocusable(true);
-        t.setDefaultFocusHighlightEnabled(false);
-        t.setForeground(Ui.selector());
-        t.setOnClickListener(v -> action.run());
-        return t;
-    }
-
-    /** A dialog of text fields; [secret] is the index of a password field, or -1. */
-    void form(String head, String[] labels, String[] start, int secret, Consumer<String[]> then) {
-        Dialog d = new Dialog(this);
-        LinearLayout box = panel(d, head);
-        EditText[] fields = new EditText[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            EditText f = new EditText(this);
-            f.setSingleLine(true);
-            f.setTypeface(Theme.regular);
-            f.setTextColor(Theme.text);
-            f.setHintTextColor(Theme.dim);
-            f.setHint(labels[i]);
-            if (i == secret) f.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            f.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-            f.setText(start[i]);
-            box.addView(f);
-            fields[i] = f;
-        }
-        box.addView(button("OK", () -> {
-            String[] out = new String[fields.length];
-            for (int i = 0; i < out.length; i++) out[i] = fields[i].getText().toString().trim();
-            d.dismiss();
-            then.accept(out);
-        }));
-        d.show();
-        if (fields.length > 0) fields[0].requestFocus();
     }
 }
