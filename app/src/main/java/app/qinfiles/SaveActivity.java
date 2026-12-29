@@ -45,8 +45,8 @@ public class SaveActivity extends Pages {
             ArrayList<Uri> many = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (many != null) incoming.addAll(many);
         }
-        // Only what other apps hand over: a file path here could point into this app's own data.
-        incoming.removeIf(u -> !"content".equals(u.getScheme()) || "app.qinfiles.share".equals(u.getAuthority()));
+        // Only shared content: a plain file path here could point into this app's own data.
+        incoming.removeIf(u -> !"content".equals(u.getScheme()));
         if (!picking && incoming.isEmpty() && words == null) {
             toast("Nothing to save");
             finish();
