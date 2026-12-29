@@ -226,7 +226,7 @@ public class MediaEditActivity extends Screen {
         if (running != null) return;
         String name = file.getName();
         int dot = name.lastIndexOf('.');
-        making = Fs.free(file.getParentFile(), (dot > 0 ? name.substring(0, dot) : name) + " (" + suffix + ")"
+        making = Fs.free(Open.folderFor(this, file), (dot > 0 ? name.substring(0, dot) : name) + " (" + suffix + ")"
                 + (sound || c.noPicture ? ".m4a" : ".mp4"), false);
         List<EditedMediaItem> items = new ArrayList<>();
         for (String p : paths) items.add(item(p, c));

@@ -6,7 +6,9 @@ apps. Its tools follow [Prism File Explorer](https://github.com/techflyers/Prism
 ## Features
 
 - Browse, search, copy, move, rename, delete (with a recycle bin), multi-select
-- ZIP (plain and AES password), and extraction of 7z, RAR, TAR, GZ, XZ, BZ2
+- Open ZIP, 7z, RAR and TAR archives like folders, and open or extract single files, also from
+  other apps such as the browser's downloads
+- Make ZIPs (plain or AES password); extract ZIP, 7z, RAR, TAR, GZ, XZ, BZ2
 - Terminal (Android's shell)
 - PDF: rotate, delete, move, extract and merge pages, add text, watermark, page numbers, password,
   make smaller, pictures to PDF
@@ -29,7 +31,8 @@ OK opens, Left/Right switches tabs, * selects, Menu or holding # shows actions, 
 ## Code from others
 
 MuPDF (AGPL-3.0, `app/libs`), the Termux terminal (Apache-2.0, `com/termux` and `jni`), docx-preview
-(Apache-2.0) and JSZip (MIT) in `assets/docx`.
+(Apache-2.0) and JSZip (MIT) in `assets/docx`, and 7-Zip 24.08 (LGPL with the unRAR restriction,
+Prism's build, `app/src/main/jniLibs`) for RAR.
 
 ## License
 

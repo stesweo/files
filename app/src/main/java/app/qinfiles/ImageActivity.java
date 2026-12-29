@@ -112,7 +112,7 @@ public class ImageActivity extends Screen {
             try {
                 Bitmap b = Pictures.load(f, 2400);
                 String name = f.getName().replaceFirst("\\.[^.]+$", "") + ".txt";
-                ui.post(() -> Ocr.read(this, b, new File(f.getParentFile(), name)));
+                ui.post(() -> Ocr.read(this, b, new File(Open.folderFor(this, f), name)));
             } catch (Exception | OutOfMemoryError x) {
                 ui.post(() -> toast("Cannot open this picture"));
             }

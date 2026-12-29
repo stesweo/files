@@ -59,6 +59,8 @@ android {
     }
 
     packaging {
+        // 7-Zip is run as a program, so it has to be unpacked at install.
+        jniLibs.useLegacyPackaging = true
         resources {
             excludes += ['META-INF/versions/**', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES']
         }
@@ -85,5 +87,4 @@ dependencies {
     implementation 'net.lingala.zip4j:zip4j:2.11.5'
     implementation 'org.apache.commons:commons-compress:1.27.1'
     implementation 'org.tukaani:xz:1.10'
-    implementation 'com.github.junrar:junrar:7.5.5'
 }

@@ -38,6 +38,7 @@ abstract class Screen extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Theme.init(this);
+        Archive.sevenZip = getApplicationInfo().nativeLibraryDir + "/lib7za.so";
         Theme.bars(getWindow());
     }
 

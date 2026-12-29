@@ -314,7 +314,7 @@ public class EditImageActivity extends Screen {
                 toast("Not a valid name");
                 return;
             }
-            File to = Fs.free(file.getParentFile(), v[0], false);
+            File to = Fs.free(Open.folderFor(this, file), v[0], false);
             Bitmap b = picture;
             work("Saving", () -> {
                 Pictures.save(b, to);

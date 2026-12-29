@@ -91,7 +91,7 @@ public class TextActivity extends Screen {
                 text = "Cannot read this file";
             }
             String s = text;
-            boolean can = file != null && whole && clean;
+            boolean can = file != null && whole && clean && !Open.temporary(this, file);
             boolean cut = !whole;
             ui.post(() -> {
                 saved = s;

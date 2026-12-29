@@ -120,7 +120,7 @@ public class PdfActivity extends Screen {
 
     private void change(String suffix, Change c) {
         String name = file.getName().replaceFirst("\\.[^.]+$", "");
-        File to = Fs.free(file.getParentFile(), name + " (" + suffix + ").pdf", false);
+        File to = Fs.free(Open.folderFor(this, file), name + " (" + suffix + ").pdf", false);
         work("Saving", () -> {
             c.to(to);
             scan(to);
@@ -229,13 +229,13 @@ public class PdfActivity extends Screen {
 
     private void ocr() {
         String name = file.getName().replaceFirst("\\.[^.]+$", "") + " page " + (at + 1) + ".txt";
-        Ocr.read(this, sharp(), new File(file.getParentFile(), name));
+        Ocr.read(this, sharp(), new File(Open.folderFor(this, file), name));
     }
 
     private void picture() {
         Bitmap b = sharp();
         String name = file.getName().replaceFirst("\\.[^.]+$", "") + " page " + (at + 1) + ".png";
-        File to = Fs.free(file.getParentFile(), name, false);
+        File to = Fs.free(Open.folderFor(this, file), name, false);
         work("Saving", () -> {
             Pictures.save(b, to);
             scan(to);

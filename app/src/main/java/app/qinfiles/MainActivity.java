@@ -628,44 +628,7 @@ public class MainActivity extends Screen {
             finish();
             return;
         }
-        String k = Fs.kind(f.getName()), e = Fs.ext(f.getName());
-        if (Fs.TEXT.equals(k) || Fs.IMAGE.equals(k) && !e.equals("svg")) {
-            startActivity(view(f, Share.mime(f.getName()))
-                    .setClass(this, Fs.TEXT.equals(k) ? TextActivity.class : ImageActivity.class)
-                    .putExtra("path", f.getAbsolutePath()));
-        } else if (e.equals("pdf")) {
-            startActivity(view(f, "application/pdf").setClass(this, PdfActivity.class)
-                    .putExtra("path", f.getAbsolutePath()));
-        } else if (Fs.AUDIO.equals(k) || Fs.VIDEO.equals(k)) {
-            startActivity(view(f, Share.mime(f.getName())).setClass(this, PlayerActivity.class)
-                    .putExtra("path", f.getAbsolutePath()));
-        } else if (isDocument(e)) {
-            read(f, false);
-        } else if (e.equals("apks") || e.equals("xapk") || e.equals("apkm")) {
-            install(java.util.Collections.singletonList(f));
-        } else if (e.equals("ttf") || e.equals("otf")) {
-            fontSample(f);
-        } else if (Fs.ZIP.equals(k)) {
-            Map<String, Runnable> m = new LinkedHashMap<>();
-            if (e.equals("cbz") || e.equals("cbr")) m.put("Read as comic", () -> comic(f));
-            m.put("Extract here", () -> extract(f));
-            m.put("Open with", () -> openWith(f, Share.mime(f.getName())));
-            Ui.menu(this, f.getName(), m);
-        } else {
-            try {
-                startActivity(view(f, Share.mime(f.getName())));
-            } catch (Exception none) {
-                openAs(f);
-            }
-        }
-    }
-
-    private static boolean isDocument(String ext) {
-        switch (ext) {
-            case "docx": case "xlsx": case "pptx": case "odt": case "ods": case "odp": case "epub":
-            case "svg": case "db": case "sqlite": case "sqlite3": case "tsv": return true;
-            default: return false;
-        }
+        Open.file(this, f);
     }
 
     private void read(File f, boolean hex) {
@@ -691,51 +654,6 @@ public class MainActivity extends Screen {
         startActivity(new Intent(this, TerminalActivity.class).putExtra("path", folder.getAbsolutePath()));
     }
 
-    private void fontSample(File f) {
-        try {
-            android.graphics.Typeface face = android.graphics.Typeface.createFromFile(f);
-            Dialog d = panel(f.getName());
-            LinearLayout box = d.findViewById(android.R.id.custom);
-            TextView t = new TextView(this);
-            t.setTypeface(face);
-            t.setTextColor(Theme.text);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Theme.textPx(28));
-            t.setText("The quick brown fox jumps over the lazy dog\n0123456789 !?&@");
-            t.setPadding(0, Theme.px(12), 0, Theme.px(8));
-            box.addView(t);
-            d.show();
-        } catch (RuntimeException e) {
-            toast("Cannot show this font");
-        }
-    }
-
-    /** A comic is unpacked into the cache and read as pictures. */
-    private void comic(File f) {
-        File cache = new File(getCacheDir(), "comic");
-        File[] first = new File[1];
-        work("Opening", () -> {
-            if (cache.exists()) Fs.delete(cache);
-            if (!cache.mkdirs()) throw new IOException("No room");
-            File out = Archive.extract(f, cache, null);
-            List<File> found = new ArrayList<>();
-            gather(out, found);
-            if (found.isEmpty()) throw new IOException("No pictures inside");
-            found.sort((a, b) -> a.getPath().compareToIgnoreCase(b.getPath()));
-            first[0] = found.get(0);
-            return null;
-        }, () -> startActivity(new Intent(this, ImageActivity.class).setData(Uri.fromFile(first[0]))
-                .putExtra("path", first[0].getAbsolutePath())));
-    }
-
-    private static void gather(File dir, List<File> out) {
-        File[] all = dir.listFiles();
-        if (all == null) return;
-        for (File f : all) {
-            if (f.isDirectory()) gather(f, out);
-            else if (Fs.IMAGE.equals(Fs.kind(f.getName()))) out.add(f);
-        }
-    }
-
     private void compareWith(File folder) {
         comparing = folder;
         startActivityForResult(new Intent(this, SaveActivity.class).setAction(SaveActivity.PICK), 1);
@@ -754,24 +672,12 @@ public class MainActivity extends Screen {
         }
     }
 
-    private Intent view(File f, String mime) {
-        return new Intent(Intent.ACTION_VIEW).setDataAndType(Share.uri(f), mime)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-    }
-
     private void openWith(File f, String mime) {
-        startActivity(Intent.createChooser(view(f, mime), "Open with"));
+        Open.with(this, f, mime);
     }
 
     private void openAs(File f) {
-        Map<String, Runnable> m = new LinkedHashMap<>();
-        m.put("Text", () -> startActivity(view(f, "text/plain").setClass(this, TextActivity.class)
-                .putExtra("path", f.getAbsolutePath())));
-        m.put("Image", () -> openWith(f, "image/*"));
-        m.put("Audio", () -> openWith(f, "audio/*"));
-        m.put("Video", () -> openWith(f, "video/*"));
-        m.put("Any app", () -> openWith(f, "*/*"));
-        Ui.menu(this, "Open as", m);
+        Open.as(this, f);
     }
 
     private void share(List<File> files) {
@@ -823,7 +729,10 @@ public class MainActivity extends Screen {
             m.put("Open with", () -> openWith(f, Share.mime(f.getName())));
             m.put("Open as", () -> openAs(f));
         }
-        if (Fs.ZIP.equals(Fs.kind(f.getName())) && f.isFile()) m.put("Extract here", () -> extract(f));
+        if (Fs.ZIP.equals(Fs.kind(f.getName())) && f.isFile()) {
+            m.put("Look inside", () -> Open.archive(this, f));
+            m.put("Extract here", () -> extract(f));
+        }
         m.put("Zip", () -> zip(one));
         m.put("Zip with password", () -> zipLocked(one));
         String ext = Fs.ext(f.getName()), kind = Fs.kind(f.getName());
